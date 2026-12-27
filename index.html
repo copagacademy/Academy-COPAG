@@ -24,8 +24,6 @@ iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
 <header><h1>Academy COPAG</h1><div class="mut">Choisissez un domaine, regardez les vidéos, testez-vous.</div></header>
 <main><div id="msg" class="mut" aria-live="polite"></div><div id="view"></div></main>
 <script>
-// Collez ici le lien de l'application Web Google (il finit par /exec)
-const API = 'COLLEZ_ICI_LE_LIEN';
 let D=null,mat='';
 const $=i=>document.getElementById(i);
 const gear=(x,y,r,c)=>`<g class="spin"><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${r*.5} ${r*.285}"/><circle cx="${x}" cy="${y}" r="${r-9}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r/3}" fill="#1d2733"/></g>`;
@@ -42,12 +40,12 @@ other:{re:/./,ic:'🏭',c:'#0f5c8c',tip:'Bonne formation !',art:()=>svg('#cfe3ee
 const theme=n=>Object.values(T).find(t=>t.re.test(n));
 function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(k in e&&k!=='list')e[k]=a[k];else e.setAttribute(k,a[k])}e.append(...c.filter(x=>x!=null&&x!==false));return e}
 const say=t=>$('msg').textContent=t;
-async function call(p){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+const call=p=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(j=>j.error?ko(new Error(j.error)):ok(j)).withFailureHandler(ko).api(p));
 const show=(...c)=>{say('');$('view').replaceChildren(...c.filter(Boolean));scrollTo(0,0)};
 function login(){
  const m=h('input',{id:'mat',inputMode:'numeric',placeholder:'000000',autocomplete:'off'}),b=h('button',{className:'p'},'Entrer');
  show(h('form',{className:'card',onsubmit:async e=>{e.preventDefault();b.disabled=true;say('Connexion…');
-  try{mat=m.value.trim();D=await call({action:'login',matricule:mat});home()}catch(x){say(x.message==='Failed to fetch'?'Connexion impossible. Vérifiez le lien API.':x.message);b.disabled=false}}},
+  try{mat=m.value.trim();D=await call({action:'login',matricule:mat});home()}catch(x){say(x.message);b.disabled=false}}},
   h('h2',{},'👷 Espace candidat'),h('label',{},'Matricule',m),b))}
 function home(){
  show(h('p',{},'Bienvenue '+D.nom+' ('+mat+')'),h('h2',{},'Domaines de formation'),
