@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Academy COPAG</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#16202e;--mut:#5b6778;--line:#d8dee7;--pri:#0f5c8c;--on:#fff;--acc:#f2a900;--ok:#1c7c4a;--ko:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#19212c;--ink:#eef2f7;--mut:#9aa8ba;--line:#2c3848;--pri:#5fb0e0;--on:#08131c;--ok:#5fd095;--ko:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{padding:20px 16px;border-bottom:5px solid var(--acc);background:var(--card)}h1{margin:0;font-size:22px}h2{font-size:18px}h3{font-size:16px;margin:0 0 8px}
+main{max-width:720px;margin:auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+input:not([type=radio]),select,textarea{width:100%;margin:4px 0 10px}button{cursor:pointer}.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.grid button{text-align:left;padding:18px 14px;font-weight:600}
+video{width:100%;border-radius:8px}label.o{display:block;padding:8px 0}.mut{color:var(--mut);font-size:14px}.ok{color:var(--ok)}.ko{color:var(--ko)}a{color:var(--pri)}
+.scene{border-radius:14px;overflow:hidden;margin:0 0 12px;border:1px solid var(--line)}.scene svg{display:block;width:100%;height:auto}
+.scene p{margin:0;padding:10px 14px;background:var(--card);font-size:14px}
+.flow{stroke-dasharray:14 10;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-48}}
+.spin{animation:sp 6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes sp{to{transform:rotate(360deg)}}
+.blink{animation:bk 1.2s steps(2) infinite}@keyframes bk{50%{opacity:.2}}
+.push{animation:pu 2s ease-in-out infinite alternate}@keyframes pu{to{transform:translateX(70px)}}
+.grid button{border-top:6px solid var(--c)}.grid .ic{font-size:30px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
+</style></head><body>
+<header><h1>Academy COPAG</h1><div class="mut">Choisissez un domaine, regardez les vidéos, testez-vous.</div></header>
+<main><div id="msg" class="mut" aria-live="polite"></div><div id="view"></div></main>
+<script>
+// Collez ici le lien de l'application Web Google (il finit par /exec)
+const API = 'COLLEZ_ICI_LE_LIEN';
+let D=null,mat='';
+const $=i=>document.getElementById(i);
+const gear=(x,y,r,c)=>`<g class="spin"><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${r*.5} ${r*.285}"/><circle cx="${x}" cy="${y}" r="${r-9}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r/3}" fill="#1d2733"/></g>`;
+const txt=(x,y,t,c='#fff',z=16)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="700" text-anchor="middle">${t}</text>`;
+const svg=(bg,b)=>`<svg viewBox="0 0 360 170" aria-hidden="true"><rect width="360" height="170" fill="${bg}"/>${b}</svg>`;
+const T={
+elec:{re:/lectri/i,ic:'⚡',c:'#f2a900',tip:'Avant toute intervention : consigner et vérifier l’absence de tension.',art:()=>svg('#101b33',`<path class="flow" d="M20 130H100V50H180M180 50H270V130H340" fill="none" stroke="#ffd23f" stroke-width="5"/><rect x="12" y="105" width="40" height="50" rx="4" fill="#3a4a6b"/>${txt(32,137,'~',"#fff",28)}<circle class="blink" cx="180" cy="50" r="30" fill="#ffe27a"/><path d="M186 25l-22 30h15l-6 24 24-33h-16z" fill="#101b33"/><rect x="300" y="105" width="48" height="50" rx="4" fill="#3a4a6b"/>${txt(324,136,'M',"#fff",24)}${txt(180,155,'ÉLECTRICITÉ','#ffd23f',20)}`)},
+proc:{re:/process|proc[ée]d|lait|agro/i,ic:'🥛',c:'#2f8fd0',tip:'Pasteurisation HTST du lait : environ 72 °C pendant 15 secondes, puis refroidissement vers 4 °C. Le procédé porte le nom de Louis Pasteur.',art:()=>svg('#d9eefb',`<path d="M70 90H150M210 90H290" fill="none" stroke="#8aa3b5" stroke-width="16"/><path class="flow" d="M70 90H150M210 90H290" fill="none" stroke="#fff" stroke-width="8"/><rect x="20" y="45" width="55" height="90" rx="16" fill="#9fb4c4"/><rect x="28" y="75" width="39" height="52" rx="8" fill="#fff"/>${txt(47,152,'Lait cru','#17405c',13)}<rect x="145" y="50" width="70" height="80" rx="8" fill="#e0673c"/><path class="flow" d="M155 70h50l-50 20h50l-50 20h50" fill="none" stroke="#fff" stroke-width="4"/>${txt(180,42,'72 °C · 15 s','#a53d17')}${txt(180,152,'Pasteurisateur','#17405c',13)}<path d="M300 45h20v20l12 16v54h-44V81l12-16z" fill="#fff" stroke="#2f8fd0" stroke-width="3"/>${txt(310,112,'LAIT','#2f8fd0',13)}${txt(310,152,'4 °C','#17405c',13)}`)},
+auto:{re:/automat|api|r[ée]gul/i,ic:'🤖',c:'#1c9c6b',tip:'Un automate (API) lit les entrées, exécute le programme, puis écrit les sorties, en boucle.',art:()=>svg('#16252b',`<rect x="100" y="30" width="160" height="110" rx="8" fill="#56656f"/>${[0,1,2,3,4,5].map(i=>`<circle class="blink" style="animation-delay:${i*.2}s" cx="${122+i*23}" cy="55" r="7" fill="#4dff9a"/>`).join('')}<rect x="120" y="75" width="120" height="48" rx="4" fill="#0c1417"/>${txt(180,105,'RUN','#4dff9a',20)}<path class="flow" d="M20 70H100M20 110H100M260 70H340M260 110H340" stroke="#4dff9a" stroke-width="4" fill="none"/>${txt(50,55,'Capteurs','#fff',13)}${txt(310,55,'Actionneurs','#fff',13)}`)},
+pneu:{re:/pneu|hydrau/i,ic:'🛠️',c:'#7b61c9',tip:'Couper et purger la pression avant de démonter un composant.',art:()=>svg('#e9e4f8',`<rect x="50" y="55" width="160" height="60" rx="6" fill="#7b61c9"/><g class="push"><rect x="90" y="60" width="20" height="50" fill="#2d2350"/><rect x="110" y="77" width="150" height="16" fill="#8d96a5"/><rect x="255" y="65" width="16" height="40" fill="#2d2350"/></g><path class="flow" d="M70 150V115M190 150V115" stroke="#2f8fd0" stroke-width="6" fill="none"/>${txt(180,35,'Vérin double effet','#2d2350')}`)},
+hse:{re:/hse|s[ée]curit|hygi/i,ic:'⛑️',c:'#d9480f',tip:'EPI portés, consignes connues, zone de travail balisée.',art:()=>svg('#ffe8b0',`<path d="M110 105a70 70 0 01140 0z" fill="#f2a900"/><rect x="95" y="102" width="170" height="16" rx="8" fill="#d99000"/><rect x="170" y="36" width="20" height="45" rx="8" fill="#ffd36b"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${i*44} 170l22-30h22l-22 30z" fill="#1d2733"/>`).join('')}<circle class="blink" cx="45" cy="55" r="18" fill="#d9480f"/><circle class="blink" cx="315" cy="55" r="18" fill="#d9480f"/>`)},
+maint:{re:/mainten|m[ée]cani/i,ic:'⚙️',c:'#5b7b94',tip:'Prévenir coûte moins cher que dépanner : inspecter, graisser, noter.',art:()=>svg('#1d2733',gear(130,88,48,'#8fa9bf')+gear(228,88,36,'#f2a900')+txt(180,160,'MAINTENANCE','#fff',16))},
+other:{re:/./,ic:'🏭',c:'#0f5c8c',tip:'Bonne formation !',art:()=>svg('#cfe3ee',`<path d="M40 150V80l60 35V80l60 35V80l60 35V40h35v110h65v10H30z" fill="#35566e"/><circle class="blink" cx="237" cy="24" r="12" fill="#8aa3b5"/>`)}};
+const theme=n=>Object.values(T).find(t=>t.re.test(n));
+function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(k in e&&k!=='list')e[k]=a[k];else e.setAttribute(k,a[k])}e.append(...c.filter(x=>x!=null&&x!==false));return e}
+const say=t=>$('msg').textContent=t;
+async function call(p){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+const show=(...c)=>{say('');$('view').replaceChildren(...c.filter(Boolean));scrollTo(0,0)};
+function login(){
+ const m=h('input',{id:'mat',inputMode:'numeric',placeholder:'000000',autocomplete:'off'}),b=h('button',{className:'p'},'Entrer');
+ show(h('form',{className:'card',onsubmit:async e=>{e.preventDefault();b.disabled=true;say('Connexion…');
+  try{mat=m.value.trim();D=await call({action:'login',matricule:mat});home()}catch(x){say(x.message==='Failed to fetch'?'Connexion impossible. Vérifiez le lien API.':x.message);b.disabled=false}}},
+  h('h2',{},'👷 Espace candidat'),h('label',{},'Matricule',m),b))}
+function home(){
+ show(h('p',{},'Bienvenue '+D.nom+' ('+mat+')'),h('h2',{},'Domaines de formation'),
+  h('div',{className:'grid'},...D.domaines.map(d=>{const t=theme(d);return h('button',{onclick:()=>domain(d),style:'--c:'+t.c},h('div',{className:'ic'},t.ic),d)})),
+  h('p',{},h('button',{onclick:()=>{D=null;login()}},'Quitter')))}
+function video(v){
+ const id=(v.lien.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
+ return h('div',{className:'card'},h('h3',{},v.titre),id?h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+id,title:v.titre,allowFullscreen:true,referrerPolicy:'strict-origin-when-cross-origin'}):/^https:\/\//.test(v.lien)?h('a',{href:v.lien,target:'_blank',rel:'noopener'},'▶ Ouvrir la vidéo'):null)}
+function domain(d){
+ const t=theme(d),sc=h('div',{className:'scene'}),qs=D.qcm[d]||[],vs=D.videos.filter(v=>v.domaine===d),pick=[];
+ sc.innerHTML=t.art();sc.append(h('p',{},t.tip));
+ const out=h('h2',{}),send=h('button',{className:'p',onclick:async()=>{
+  if(qs.some((q,i)=>pick[i]==null))return say('Répondez à toutes les questions.');
+  send.disabled=true;say('Envoi…');
+  try{const r=await call({action:'submit',matricule:mat,domaine:d,reponses:pick});say('Résultat enregistré.');out.textContent='Score : '+r.score+'/'+r.total}catch(x){say('Non enregistré, réessayez.');send.disabled=false}}},'Valider mes réponses');
+ show(h('button',{onclick:home},'← Domaines'),h('h2',{},t.ic+' '+d),sc,h('h3',{},'Vidéos'),
+  ...(vs.length?vs.map(video):[h('p',{className:'mut'},'Pas encore de vidéo.')]),h('h3',{},'QCM'),
+  ...(qs.length?qs.map((q,i)=>h('div',{className:'card'},h('h3',{},(i+1)+'. '+q.q),...q.options.map((o,j)=>h('label',{className:'o'},h('input',{type:'radio',name:'q'+i,onchange:()=>pick[i]=j}),' '+o)))):[h('p',{className:'mut'},'Pas encore de QCM.')]),
+  qs.length?send:null,out)}
+login();
+</script></body></html>
